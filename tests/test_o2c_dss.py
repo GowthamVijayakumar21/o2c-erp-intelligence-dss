@@ -3,21 +3,26 @@
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 
 import duckdb
 import joblib
-import numpy as np
 import pandas as pd
 import pytest
 
-from src.config import APP_DATA_DIR, MODELS_DIR, REPORTS_DIR, ROOT_DIR, WAREHOUSE_PATH
+ROOT_DIR_LOCAL = Path(__file__).resolve().parents[1]
+if str(ROOT_DIR_LOCAL) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR_LOCAL))
+
+from src.config import APP_DATA_DIR, MODELS_DIR, REPORTS_DIR, SQL_DIR, WAREHOUSE_PATH
 from src.optimizer import evaluate_intervention_policy
 from src.train_ml import CATEGORICAL_FEATURES, NUMERIC_FEATURES, _compute_causal_trailing_rate
 
 
 def test_duckdb_star_schema_integrity() -> None:
-    assert WAREHOUSE_PATH.exists(), f"Missing DuckDB warehouse at {WAREHOUSE_PATH}"
+    if not WAREHOUSE_PATH.exists():
+        pytest.skip(f"Local DuckDB warehouse not present at {WAREHOUSE_PATH}; skipping full-dataset check.")
     con = duckdb.connect(str(WAREHOUSE_PATH), read_only=True)
     try:
         tables = {
@@ -57,6 +62,8 @@ def test_duckdb_star_schema_integrity() -> None:
 
 
 def test_sql_kpi_reconciliation() -> None:
+    if not WAREHOUSE_PATH.exists():
+        pytest.skip(f"Local DuckDB warehouse not present at {WAREHOUSE_PATH}; skipping full-dataset reconciliation.")
     con = duckdb.connect(str(WAREHOUSE_PATH), read_only=True)
     try:
         raw_cnt = con.execute("SELECT COUNT(*) FROM raw.olist_order_items_dataset").fetchone()[0]
@@ -72,6 +79,67 @@ def test_sql_kpi_reconciliation() -> None:
         assert kpi["total_orders"] > 90000
         assert 0.0 <= kpi["on_time_delivery_pct"] <= 100.0
         assert 1.0 <= kpi["avg_review_score"] <= 5.0
+    finally:
+        con.close()
+
+
+def test_sql_star_schema_synthetic_in_memory() -> None:
+    """Verify Star Schema & analytical SQL scripts compile and reconcile on synthetic ERP rows."""
+    con = duckdb.connect(":memory:")
+    try:
+        con.execute("CREATE SCHEMA raw;")
+        con.execute(
+            """
+            CREATE TABLE raw.olist_orders_dataset AS
+            SELECT
+                'ord1' AS order_id, 'cust1' AS customer_id, 'delivered' AS order_status,
+                TIMESTAMP '2018-06-01 10:00:00' AS order_purchase_timestamp,
+                TIMESTAMP '2018-06-01 12:00:00' AS order_approved_at,
+                TIMESTAMP '2018-06-02 15:00:00' AS order_delivered_carrier_date,
+                TIMESTAMP '2018-06-07 14:00:00' AS order_delivered_customer_date,
+                TIMESTAMP '2018-06-10 00:00:00' AS order_estimated_delivery_date;
+
+            CREATE TABLE raw.olist_order_items_dataset AS
+            SELECT
+                'ord1' AS order_id, 1 AS order_item_id, 'prod1' AS product_id, 'sell1' AS seller_id,
+                TIMESTAMP '2018-06-04 12:00:00' AS shipping_limit_date,
+                100.0 AS price, 20.0 AS freight_value;
+
+            CREATE TABLE raw.olist_order_payments_dataset AS
+            SELECT 'ord1' AS order_id, 1 AS payment_sequential, 'credit_card' AS payment_type, 2 AS payment_installments, 120.0 AS payment_value;
+
+            CREATE TABLE raw.olist_order_reviews_dataset AS
+            SELECT 'rev1' AS review_id, 'ord1' AS order_id, 5 AS review_score, '' AS review_comment_title, '' AS review_comment_message,
+                   TIMESTAMP '2018-06-08 09:00:00' AS review_creation_date, TIMESTAMP '2018-06-08 12:00:00' AS review_answer_timestamp;
+
+            CREATE TABLE raw.olist_customers_dataset AS
+            SELECT 'cust1' AS customer_id, 'uniq1' AS customer_unique_id, '20010' AS customer_zip_code_prefix, 'rio de janeiro' AS customer_city, 'RJ' AS customer_state;
+
+            CREATE TABLE raw.olist_sellers_dataset AS
+            SELECT 'sell1' AS seller_id, '01001' AS seller_zip_code_prefix, 'sao paulo' AS seller_city, 'SP' AS seller_state;
+
+            CREATE TABLE raw.olist_products_dataset AS
+            SELECT 'prod1' AS product_id, 'cama_mesa_banho' AS product_category_name, 40 AS product_name_lenght,
+                   200 AS product_description_lenght, 2 AS product_photos_qty, 800.0 AS product_weight_g,
+                   20.0 AS product_length_cm, 10.0 AS product_height_cm, 15.0 AS product_width_cm;
+
+            CREATE TABLE raw.olist_geolocation_dataset AS
+            SELECT '20010' AS geolocation_zip_code_prefix, -22.9068 AS geolocation_lat, -43.1729 AS geolocation_lng, 'rio de janeiro' AS geolocation_city, 'RJ' AS geolocation_state
+            UNION ALL
+            SELECT '01001' AS geolocation_zip_code_prefix, -23.5505 AS geolocation_lat, -46.6333 AS geolocation_lng, 'sao paulo' AS geolocation_city, 'SP' AS geolocation_state;
+
+            CREATE TABLE raw.product_category_name_translation AS
+            SELECT 'cama_mesa_banho' AS product_category_name, 'bed_bath_table' AS product_category_name_english;
+            """
+        )
+        con.execute((SQL_DIR / "01_star_schema.sql").read_text(encoding="utf-8"))
+        con.execute((SQL_DIR / "02_analytical_views.sql").read_text(encoding="utf-8"))
+
+        kpi = con.execute("SELECT * FROM analytics.vw_executive_kpis").fetchdf().iloc[0]
+        assert kpi["total_gmv_brl"] == pytest.approx(120.0, abs=0.01)
+        assert kpi["on_time_delivery_pct"] == pytest.approx(100.0, abs=0.01)
+        fact = con.execute("SELECT haversine_distance_km FROM analytics.fact_order_items").fetchone()[0]
+        assert 340.0 < fact < 380.0
     finally:
         con.close()
 
@@ -114,9 +182,6 @@ def test_no_post_fulfillment_leakage_in_ml_features() -> None:
 
 
 def test_causal_trailing_delay_rate_prevents_future_leakage() -> None:
-    # Order 0 purchased Jan 1, delivered Jan 15 (late=1).
-    # Order 1 purchased Jan 5 (BEFORE Order 0 delivered!) -> must NOT see Order 0's outcome.
-    # Order 2 purchased Jan 20 (AFTER Order 0 delivered!) -> MUST see Order 0's outcome.
     df = pd.DataFrame(
         {
             "seller_id": ["S1", "S1", "S1"],
@@ -129,7 +194,6 @@ def test_causal_trailing_delay_rate_prevents_future_leakage() -> None:
     assert cnts[0] == 0.0
     assert cnts[1] == 0.0
     assert rates[1] == pytest.approx(0.10, abs=1e-6)
-    # By Jan 20, both Order 0 (delivered Jan 15, late=1) and Order 1 (delivered Jan 10, late=0) completed!
     assert cnts[2] == 2.0
     assert rates[2] == pytest.approx((1.0 + 10.0 * 0.10) / (2.0 + 10.0), abs=1e-6)
 
@@ -196,7 +260,6 @@ def test_optimizer_cost_bounds_and_cloud_artifact_sizes() -> None:
     assert pol["optimized_cost_brl"] <= pol["baseline_cost_brl"]
     assert pol["net_savings_brl"] >= 0.0
 
-    # Verify threshold=1.1 (no intervention) matches baseline cost exactly
     preds_df = pd.read_parquet(APP_DATA_DIR / "ml_test_predictions.parquet")
     no_action = evaluate_intervention_policy(
         preds_df["pred_late_prob"].to_numpy(),
@@ -207,6 +270,23 @@ def test_optimizer_cost_bounds_and_cloud_artifact_sizes() -> None:
     assert no_action["net_savings_brl"] == 0.0
     assert no_action["optimized_cost_brl"] == no_action["baseline_cost_brl"]
 
-    # Check app_data < 25 MB for Streamlit Community Cloud
     total_bytes = sum(p.stat().st_size for p in APP_DATA_DIR.iterdir() if p.is_file())
     assert total_bytes < 25 * 1024 * 1024, f"app_data exceeds 25 MB: {total_bytes / 1e6:.2f} MB"
+
+
+def test_streamlit_app_all_pages_smoke() -> None:
+    from streamlit.testing.v1 import AppTest
+
+    at = AppTest.from_file(str(ROOT_DIR_LOCAL / "app" / "streamlit_app.py"), default_timeout=30).run()
+    assert not at.exception, f"Page 1 exception: {at.exception}"
+    at.multiselect[0].set_value([]).run()
+    assert not at.exception
+    assert len(at.warning) == 0
+
+    for label in [
+        "2. O2C Process & Statistical Proof",
+        "3. Seller & Customer Segmentation",
+        "4. ML Risk & Cost Optimizer",
+    ]:
+        at.sidebar.radio[0].set_value(label).run()
+        assert not at.exception, f"{label} exception: {at.exception}"

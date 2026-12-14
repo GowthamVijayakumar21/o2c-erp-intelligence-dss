@@ -24,6 +24,6 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Run unit & integration tests (non-warehouse checks + pipeline smoke)
+      - name: Run full pytest suite (including synthetic DuckDB SQL & Streamlit smoke test)
         run: |
-          pytest -v -k "no_post_fulfillment_leakage or causal_trailing or optimizer_cost_bounds or statistical_tests or ml_model_inference"
+          python -m pytest -v
