@@ -37,10 +37,57 @@ def inject_custom_css() -> None:
     st.markdown(
         f"""
         <style>
-            .stApp {{
+            .stApp,
+            [data-testid="stAppViewContainer"],
+            [data-testid="stMain"] {{
                 background-color: {PALETTE["bg"]};
                 color: #1E293B;
                 font-family: 'Inter', 'Segoe UI', sans-serif;
+            }}
+            [data-testid="stHeader"] {{
+                background-color: {PALETTE["bg"]};
+            }}
+            [data-testid="stMain"] h1,
+            [data-testid="stMain"] h2,
+            [data-testid="stMain"] h3,
+            [data-testid="stMain"] h4,
+            [data-testid="stMain"] p,
+            [data-testid="stMain"] span,
+            [data-testid="stMain"] label,
+            [data-testid="stWidgetLabel"] p {{
+                color: #1E293B;
+            }}
+            .section-header h2 {{
+                color: #FFFFFF !important;
+            }}
+            .section-header p {{
+                color: #CBD5E1 !important;
+            }}
+            [data-testid="stExpander"] {{
+                background-color: {PALETTE["card"]};
+                border: 1px solid {PALETTE["border"]};
+                border-radius: 10px;
+            }}
+            [data-testid="stExpander"] details summary,
+            [data-testid="stExpander"] details summary p,
+            [data-testid="stExpander"] details summary svg {{
+                background-color: {PALETTE["card"]};
+                color: {PALETTE["navy"]} !important;
+                fill: {PALETTE["navy"]} !important;
+                font-weight: 600;
+            }}
+            [data-testid="stForm"] {{
+                background-color: {PALETTE["card"]};
+                border: 1px solid {PALETTE["border"]};
+                border-radius: 10px;
+                padding: 16px;
+            }}
+            .stTabs [data-baseweb="tab"] {{
+                color: {PALETTE["slate"]};
+                font-weight: 600;
+            }}
+            .stTabs [aria-selected="true"] {{
+                color: {PALETTE["navy"]} !important;
             }}
             section[data-testid="stSidebar"] {{
                 background-color: {PALETTE["navy"]};
@@ -49,7 +96,7 @@ def inject_custom_css() -> None:
             section[data-testid="stSidebar"] * {{
                 color: #F8FAFC !important;
             }}
-            section[data-testid="stSidebar"] .stSelectbox div[data-baseweb="select"] * ,
+            section[data-testid="stSidebar"] .stSelectbox div[data-baseweb="select"] *,
             section[data-testid="stSidebar"] .stMultiSelect div[data-baseweb="select"] * {{
                 color: #1E293B !important;
             }}
@@ -69,18 +116,18 @@ def inject_custom_css() -> None:
                 font-weight: 600;
                 text-transform: uppercase;
                 letter-spacing: 0.04em;
-                color: {PALETTE["slate"]};
+                color: {PALETTE["slate"]} !important;
                 margin-bottom: 4px;
             }}
             .kpi-value {{
                 font-size: 1.55rem;
                 font-weight: 700;
-                color: {PALETTE["navy"]};
+                color: {PALETTE["navy"]} !important;
                 line-height: 1.2;
             }}
             .kpi-sub {{
                 font-size: 0.76rem;
-                color: {PALETTE["slate"]};
+                color: {PALETTE["slate"]} !important;
                 margin-top: 4px;
             }}
             .section-header {{
@@ -103,6 +150,7 @@ def inject_custom_css() -> None:
             }}
             .insight-box {{
                 background: #FFFFFF;
+                color: #1E293B;
                 border-left: 4px solid {PALETTE["teal"]};
                 padding: 12px 16px;
                 border-radius: 6px;
@@ -114,6 +162,35 @@ def inject_custom_css() -> None:
         """,
         unsafe_allow_html=True,
     )
+
+
+def render_plotly(fig: go.Figure) -> None:
+    """Apply crisp Light-Mode corporate styling and disable Streamlit dark-theme override."""
+    fig.update_layout(
+        template="plotly_white",
+        paper_bgcolor="#FFFFFF",
+        plot_bgcolor="#FFFFFF",
+        font=dict(color="#1E293B", size=12),
+        title_font=dict(color=PALETTE["navy"], size=15),
+        legend=dict(font=dict(color="#1E293B"), bgcolor="rgba(255,255,255,0.85)"),
+    )
+    fig.update_xaxes(
+        title_font=dict(color=PALETTE["navy"]),
+        tickfont=dict(color="#334155"),
+        gridcolor="#E2E8F0",
+        linecolor="#CBD5E1",
+        zerolinecolor="#CBD5E1",
+    )
+    fig.update_yaxes(
+        title_font=dict(color=PALETTE["navy"]),
+        tickfont=dict(color="#334155"),
+        gridcolor="#E2E8F0",
+        linecolor="#CBD5E1",
+        zerolinecolor="#CBD5E1",
+    )
+    if "yaxis2" in fig.layout:
+        fig.update_layout(yaxis2=dict(showgrid=False, title_font=dict(color=PALETTE["navy"]), tickfont=dict(color="#334155")))
+    st.plotly_chart(fig, width="stretch", theme=None)
 
 
 def render_kpi_card(label: str, value: str, sub: str = "", accent: str = "navy") -> None:
@@ -268,7 +345,7 @@ def page_executive_overview(data: dict[str, Any]) -> None:
             height=400,
             margin=dict(t=60, b=40, l=50, r=50),
         )
-        st.plotly_chart(fig_trend, width="stretch")
+        render_plotly(fig_trend)
 
     with col_right:
         state_perf = (
@@ -288,7 +365,7 @@ def page_executive_overview(data: dict[str, Any]) -> None:
             color_discrete_sequence=[PALETTE["coral"], PALETTE["amber"], PALETTE["navy"], PALETTE["teal"], PALETTE["slate"]],
         )
         fig_state.update_layout(plot_bgcolor="white", paper_bgcolor="white", height=400, margin=dict(t=60, b=40, l=40, r=20))
-        st.plotly_chart(fig_state, width="stretch")
+        render_plotly(fig_state)
 
 
 def page_bottlenecks_and_stats(data: dict[str, Any]) -> None:
@@ -348,7 +425,7 @@ def page_bottlenecks_and_stats(data: dict[str, Any]) -> None:
             },
         )
         fig_stages.update_layout(plot_bgcolor="white", paper_bgcolor="white", height=390)
-        st.plotly_chart(fig_stages, width="stretch")
+        render_plotly(fig_stages)
 
     with c2:
         bucket_df = pd.DataFrame(st_res["delay_bucket_impact"])
@@ -380,7 +457,7 @@ def page_bottlenecks_and_stats(data: dict[str, Any]) -> None:
             legend=dict(orientation="h", y=1.12),
             height=390,
         )
-        st.plotly_chart(fig_bucket, width="stretch")
+        render_plotly(fig_bucket)
 
     st.subheader("Worst-Performing O2C Routes & Categories (Min 50 Orders)")
     route_df = (
@@ -430,7 +507,7 @@ def page_segmentation(data: dict[str, Any]) -> None:
                 color_discrete_sequence=[PALETTE["navy"], PALETTE["teal"], PALETTE["coral"], PALETTE["amber"]],
             )
             fig_s.update_layout(plot_bgcolor="white", paper_bgcolor="white", height=440)
-            st.plotly_chart(fig_s, width="stretch")
+            render_plotly(fig_s)
         with c2:
             s_prof = summary[summary["entity_type"] == "Seller"][
                 ["cluster_name", "entity_count", "avg_orders", "avg_gmv_brl", "late_delivery_pct", "avg_handling_days", "avg_review_score"]
@@ -464,7 +541,7 @@ def page_segmentation(data: dict[str, Any]) -> None:
                 color_discrete_sequence=[PALETTE["teal"], PALETTE["navy"], PALETTE["amber"], PALETTE["coral"]],
             )
             fig_c.update_layout(plot_bgcolor="white", paper_bgcolor="white", height=440)
-            st.plotly_chart(fig_c, width="stretch")
+            render_plotly(fig_c)
         with c2:
             c_prof = summary[summary["entity_type"] == "Customer_RFM"][
                 ["cluster_name", "entity_count", "avg_recency_days", "avg_frequency", "avg_monetary_brl", "late_delivery_pct", "avg_review_score"]
@@ -562,7 +639,7 @@ def page_ml_and_optimizer(data: dict[str, Any]) -> None:
         fig_opt.add_vline(x=sel_thr, line_dash="dash", line_color=PALETTE["coral"], annotation_text=f"Selected ({sel_thr:.2f})")
         fig_opt.add_vline(x=float(best_pt["threshold"]), line_dash="dot", line_color=PALETTE["navy"], annotation_text=f"Optimal ({best_pt['threshold']:.2f})")
         fig_opt.update_layout(title="Net Cost Savings vs. Risk Intervention Threshold", xaxis_title="Risk Probability Threshold", yaxis_title="Net Savings (BRL)", plot_bgcolor="white", paper_bgcolor="white", height=360)
-        st.plotly_chart(fig_opt, width="stretch")
+        render_plotly(fig_opt)
 
     with col_c2:
         shap_df = pd.DataFrame(shap_sum["global_feature_importance"]).head(12).sort_values("mean_abs_shap", ascending=True)
@@ -575,7 +652,7 @@ def page_ml_and_optimizer(data: dict[str, Any]) -> None:
             color_discrete_sequence=[PALETTE["navy"]],
         )
         fig_shap.update_layout(plot_bgcolor="white", paper_bgcolor="white", height=360, xaxis_title="Mean |SHAP| Impact on Log-Odds")
-        st.plotly_chart(fig_shap, width="stretch")
+        render_plotly(fig_shap)
 
     # Interactive Single-Order Risk Scorer
     st.subheader("2. Interactive Single-Order Late-Delivery Risk Scorer (Live Inference + SHAP)")
@@ -688,7 +765,7 @@ def page_ml_and_optimizer(data: dict[str, Any]) -> None:
             height=290,
             margin=dict(t=45, b=30, l=140, r=20),
         )
-        st.plotly_chart(fig_local, width="stretch")
+        render_plotly(fig_local)
 
 
 def main() -> None:
