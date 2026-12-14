@@ -57,10 +57,14 @@ def inject_custom_css() -> None:
             [data-testid="stWidgetLabel"] p {{
                 color: #1E293B;
             }}
-            .section-header h2 {{
+            [data-testid="stMain"] .section-header,
+            [data-testid="stMain"] .section-header h1,
+            [data-testid="stMain"] .section-header h2,
+            [data-testid="stMain"] .section-header h3,
+            [data-testid="stMain"] .section-header span {{
                 color: #FFFFFF !important;
             }}
-            .section-header p {{
+            [data-testid="stMain"] .section-header p {{
                 color: #CBD5E1 !important;
             }}
             [data-testid="stExpander"] {{
@@ -137,16 +141,17 @@ def inject_custom_css() -> None:
                 border-radius: 10px;
                 margin-bottom: 18px;
             }}
+            .section-header h1,
             .section-header h2 {{
                 margin: 0;
                 font-size: 1.4rem;
                 font-weight: 700;
-                color: #FFFFFF;
+                color: #FFFFFF !important;
             }}
             .section-header p {{
                 margin: 4px 0 0 0;
                 font-size: 0.9rem;
-                color: #CBD5E1;
+                color: #CBD5E1 !important;
             }}
             .insight-box {{
                 background: #FFFFFF;
@@ -269,12 +274,14 @@ def page_executive_overview(data: dict[str, Any]) -> None:
             date_range = st.date_input("Purchase Date Range", value=(min_dt, max_dt), min_value=min_dt, max_value=max_dt)
         with f2:
             regions = sorted(orders["customer_region"].dropna().unique().tolist())
-            sel_regions = st.multiselect("Customer Region", regions, default=regions)
+            sel_regions = st.multiselect("Customer Region (All if empty)", regions, default=regions)
         with f3:
             top_cats = orders["category_en"].value_counts().nlargest(20).index.tolist()
             sel_cats = st.multiselect("Product Category (Top 20 or All if empty)", top_cats, default=[])
 
-    mask = orders["customer_region"].isin(sel_regions)
+    mask = pd.Series(True, index=orders.index)
+    if sel_regions:
+        mask &= orders["customer_region"].isin(sel_regions)
     if isinstance(date_range, (tuple, list)) and len(date_range) == 2:
         mask &= (orders["purchase_date"].dt.date >= date_range[0]) & (orders["purchase_date"].dt.date <= date_range[1])
     if sel_cats:
