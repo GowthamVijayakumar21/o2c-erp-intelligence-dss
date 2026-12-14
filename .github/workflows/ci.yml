@@ -1,0 +1,29 @@
+name: O2C ERP DSS CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run unit & integration tests (non-warehouse checks + pipeline smoke)
+        run: |
+          pytest -v -k "no_post_fulfillment_leakage or causal_trailing or optimizer_cost_bounds or statistical_tests or ml_model_inference"

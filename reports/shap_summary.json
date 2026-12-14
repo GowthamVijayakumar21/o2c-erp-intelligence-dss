@@ -1,0 +1,103 @@
+{
+  "model_used": "logistic_regression",
+  "sample_size": 1200,
+  "expected_log_odds": -3.53742,
+  "global_feature_importance": [
+    {
+      "feature": "promised_sla_days",
+      "mean_abs_shap": 1.65622
+    },
+    {
+      "feature": "is_same_state",
+      "mean_abs_shap": 0.49141
+    },
+    {
+      "feature": "customer_state",
+      "mean_abs_shap": 0.32179
+    },
+    {
+      "feature": "seller_state",
+      "mean_abs_shap": 0.15233
+    },
+    {
+      "feature": "customer_region",
+      "mean_abs_shap": 0.11027
+    },
+    {
+      "feature": "route_trailing_delay_rate",
+      "mean_abs_shap": 0.10296
+    },
+    {
+      "feature": "seller_trailing_delay_rate",
+      "mean_abs_shap": 0.09615
+    },
+    {
+      "feature": "category_en",
+      "mean_abs_shap": 0.09386
+    },
+    {
+      "feature": "seller_hist_orders",
+      "mean_abs_shap": 0.09057
+    },
+    {
+      "feature": "haversine_distance_km",
+      "mean_abs_shap": 0.07972
+    },
+    {
+      "feature": "route_hist_orders",
+      "mean_abs_shap": 0.06605
+    },
+    {
+      "feature": "primary_payment_type",
+      "mean_abs_shap": 0.06072
+    },
+    {
+      "feature": "order_item_count",
+      "mean_abs_shap": 0.05722
+    },
+    {
+      "feature": "purchase_month",
+      "mean_abs_shap": 0.05289
+    },
+    {
+      "feature": "product_weight_g",
+      "mean_abs_shap": 0.05155
+    },
+    {
+      "feature": "product_photos_qty",
+      "mean_abs_shap": 0.04884
+    },
+    {
+      "feature": "payment_installments",
+      "mean_abs_shap": 0.0386
+    },
+    {
+      "feature": "freight_value",
+      "mean_abs_shap": 0.03293
+    },
+    {
+      "feature": "purchase_dayofweek",
+      "mean_abs_shap": 0.0311
+    },
+    {
+      "feature": "is_weekend",
+      "mean_abs_shap": 0.03045
+    },
+    {
+      "feature": "purchase_hour",
+      "mean_abs_shap": 0.01566
+    },
+    {
+      "feature": "price",
+      "mean_abs_shap": 0.01494
+    },
+    {
+      "feature": "product_volume_cm3",
+      "mean_abs_shap": 0.00621
+    },
+    {
+      "feature": "freight_to_price_ratio",
+      "mean_abs_shap": 0.00159
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+cluster_id,entity_count,avg_orders,avg_gmv_brl,total_gmv_brl,late_delivery_pct,late_dispatch_pct,avg_handling_days,avg_review_score,cluster_name,entity_type,avg_recency_days,avg_frequency,avg_monetary_brl
+0,1586,4.467,681.037,1080124.1,4.239,2.936,2.194,4.316,Boutique Reliable Specialists,Seller,,,
+1,82,1.988,910.03,74622.47,88.016,68.519,13.553,2.409,Delay-Prone / SLA Risk,Seller,,,
+2,246,6.415,1485.135,365343.19,10.712,65.723,9.237,3.805,Standard Tier 3,Seller,,,
+3,1056,84.274,13167.021,13904373.89,7.85,8.609,2.699,4.119,High-Volume Top Performers,Seller,,,
+0,23961,,,4194357.26,0.0,,,4.427,Recent Active Buyers,Customer_RFM,70.581,1.0,175.049
+1,60732,,,9367011.43,0.0,,,4.182,Dormant / Infrequent,Customer_RFM,316.495,1.0,154.235
+2,7403,,,1287865.87,100.0,,,2.609,At-Risk / SLA-Impacted,Customer_RFM,221.32,1.0,173.965
+3,2887,,,890982.37,6.965,,,4.17,Champions & Repeat Loyalists,Customer_RFM,227.446,2.114,308.619

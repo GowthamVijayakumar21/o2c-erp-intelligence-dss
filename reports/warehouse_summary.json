@@ -1,0 +1,47 @@
+{
+  "raw_counts": {
+    "raw.olist_orders_dataset": 99441,
+    "raw.olist_order_items_dataset": 112650,
+    "raw.olist_order_payments_dataset": 103886,
+    "raw.olist_order_reviews_dataset": 99224,
+    "raw.olist_customers_dataset": 99441,
+    "raw.olist_sellers_dataset": 3095,
+    "raw.olist_products_dataset": 32951,
+    "raw.olist_geolocation_dataset": 1000163,
+    "raw.product_category_name_translation": 71
+  },
+  "analytics_counts": {
+    "analytics.dim_geolocation": 19011,
+    "analytics.dim_customers": 99441,
+    "analytics.dim_sellers": 3095,
+    "analytics.dim_products": 32951,
+    "analytics.dim_date": 800,
+    "analytics.fact_order_items": 112650,
+    "analytics.vw_executive_kpis": 1,
+    "analytics.vw_o2c_bottlenecks": 671,
+    "analytics.vw_rfm_features": 94983
+  },
+  "reconciliation": {
+    "raw_order_items_count": 112650,
+    "fact_order_items_count": 112650,
+    "item_count_exact_match": true,
+    "raw_items_gmv_brl": 15848243.14,
+    "fact_items_gmv_brl": 15848243.14,
+    "gmv_diff_brl": 0.0,
+    "raw_orders_with_items_payment_brl": 15846280.17,
+    "fact_allocated_payment_brl": 15846423.63,
+    "payment_diff_brl": 143.46
+  },
+  "executive_kpis": {
+    "total_gmv_brl": 15740216.93,
+    "net_product_revenue_brl": 13494400.74,
+    "total_freight_brl": 2245816.19,
+    "total_payment_value_brl": 15738365.41,
+    "total_orders": 98199,
+    "total_unique_customers": 94983,
+    "on_time_delivery_pct": 91.89,
+    "late_delivery_pct": 8.11,
+    "avg_o2c_cycle_days": 12.56,
+    "avg_review_score": 4.117
+  }
+}

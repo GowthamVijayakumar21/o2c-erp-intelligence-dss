@@ -1,0 +1,21 @@
+# Virtual environments & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.pip_cache/
+.tmp/
+
+# Large raw / warehouse files (reproduced via run_pipeline.py)
+data/raw/
+data/warehouse.duckdb
+data/warehouse.duckdb.wal
+
+# OS / IDE clutter
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log

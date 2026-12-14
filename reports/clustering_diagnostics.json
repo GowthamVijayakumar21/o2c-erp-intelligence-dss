@@ -1,0 +1,62 @@
+{
+  "seller_segmentation": {
+    "n_sellers": 2970,
+    "selected_k": 4,
+    "pca_explained_variance_ratio": [
+      0.3833,
+      0.3079
+    ],
+    "k_evaluation": [
+      {
+        "k": 3,
+        "inertia": 9838.61,
+        "silhouette": 0.3156
+      },
+      {
+        "k": 4,
+        "inertia": 8421.96,
+        "silhouette": 0.3291
+      },
+      {
+        "k": 5,
+        "inertia": 7291.24,
+        "silhouette": 0.345
+      },
+      {
+        "k": 6,
+        "inertia": 6467.05,
+        "silhouette": 0.268
+      }
+    ]
+  },
+  "customer_rfm_segmentation": {
+    "n_customers": 94983,
+    "selected_k": 4,
+    "pca_explained_variance_ratio": [
+      0.2698,
+      0.2323
+    ],
+    "k_evaluation": [
+      {
+        "k": 3,
+        "inertia": 279255.79,
+        "silhouette": 0.5375
+      },
+      {
+        "k": 4,
+        "inertia": 220078.09,
+        "silhouette": 0.311
+      },
+      {
+        "k": 5,
+        "inertia": 171974.6,
+        "silhouette": 0.3524
+      },
+      {
+        "k": 6,
+        "inertia": 136603.59,
+        "silhouette": 0.335
+      }
+    ]
+  }
+}
