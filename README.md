@@ -5,7 +5,7 @@
 ![DuckDB](https://img.shields.io/badge/DuckDB-Star%20Schema-008080)
 ![Streamlit](https://img.shields.io/badge/Streamlit-Executive%20DSS-C0392B?logo=streamlit&logoColor=white)
 
-> **M.Sc. Business Intelligence & Data Science (ISM — International School of Management)** Flagship Portfolio Project  
+> Flagship Portfolio Project  
 > End-to-end **Order-to-Cash (O2C) ERP Analytics, Statistical Inference, Leakage-Free ML Risk Scoring, and Prescriptive Cost Optimization** built on the 9-table **Olist Brazilian E-Commerce** relational dataset (**1,550,922 raw rows**).
 
 ---
