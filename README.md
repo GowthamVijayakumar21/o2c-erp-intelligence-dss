@@ -27,10 +27,9 @@ In multi-vendor e-commerce ERP environments, late fulfillment erodes customer li
 📄 **Full Consulting Brief:** [Executive Consulting Report PDF](reports/o2c_consulting_report.pdf)
 
 ---
+Competency Mapping
 
-## ISM M.Sc. Curriculum & Competency Mapping
-
-| ISM M.Sc. BI & Data Science Module | Implemented Engineering & Analytical Artifacts |
+Implemented Engineering & Analytical Artifacts |
 |---|---|
 | **Database Systems & Information Integration** | DuckDB local warehouse (`raw` → `analytics` Star Schema), deduplicated geolocation centroids, CTEs & window functions (`vw_executive_kpis`, `vw_o2c_bottlenecks`, `vw_rfm_features`), automated PK/FK & GMV reconciliation |
 | **Quantitative Methods** | Structure-validating inference (Mann-Whitney U, Spearman $\rho$, HC3-robust OLS, Logistic odds ratios) + structure-detecting multivariate **Standardized PCA + K-Means** validated by Silhouette & Elbow inertia |
